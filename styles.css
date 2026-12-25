@@ -19,3 +19,8 @@
 #personal-rating-status{display:block;margin-top:9px;color:var(--muted);font-size:10px}
 .watcheditem small{color:var(--gold)}
 @media(max-width:700px){.provider-options{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-rating-controls{align-items:stretch}.personal-rating-controls select{flex:1}.provider-picker-head{align-items:flex-start}}
+
+.type-switch{display:flex;justify-content:center;gap:10px;margin:0 auto 22px}
+.type-button{background:#1b1814;border:1px solid #51432f;color:#c6beb2;padding:13px 25px;border-radius:4px;font:700 11px 'DM Sans',sans-serif;letter-spacing:1px;cursor:pointer}
+.type-button.active{background:linear-gradient(130deg,#edce91,#b88740);color:#1a140b;border-color:#d6ad63}
+@media(max-width:700px){.type-switch{margin-bottom:16px}.type-button{flex:1;padding:13px 8px}}
