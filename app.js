@@ -86,12 +86,33 @@ function render(){
   $('personal-rating-status').textContent=personal?`Ya lo viste. Tu calificación: ${personal.rating}/10. Podés actualizarla.`:'Todavía no lo marcaste como visto.';
   $('mark-watched').textContent=personal?'✓ ACTUALIZAR MI CALIFICACIÓN':'✓ GUARDAR COMO VISTO';
 }
+function providerSearchUrl(provider,title,justwatchUrl){
+  const name=String(provider?.provider_name||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const q=encodeURIComponent(title||'');
+  const id=Number(provider?.provider_id);
+  if(id===8||name.includes('netflix'))return `https://www.netflix.com/search?q=${q}`;
+  if(id===119||name.includes('prime video')||name.includes('amazon video'))return `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q}`;
+  if(id===337||name.includes('disney'))return `https://www.disneyplus.com/search?q=${q}`;
+  if(id===1899||id===384||name==='max'||name.includes('hbo max'))return `https://www.max.com/search?q=${q}`;
+  if(id===350||name.includes('apple tv'))return `https://tv.apple.com/search?term=${q}`;
+  if(id===531||name.includes('paramount'))return `https://www.paramountplus.com/search/?query=${q}`;
+  if(id===11||name==='mubi')return `https://mubi.com/en/search?query=${q}`;
+  if(id===283||name.includes('crunchyroll'))return `https://www.crunchyroll.com/search?q=${q}`;
+  return justwatchUrl||'https://www.justwatch.com/';
+}
 function providers(){
   $('providers').textContent='Consultando plataformas…';
   Promise.resolve(movie?._providers||getSubscriptionProviders(movie.id)).then(data=>{
     const c=data.country,flat=data.flatrate||[];
-    if(!flat.length){$('providers').textContent='No hay suscripciones informadas para esta película en esta región.';return}
-    $('providers').innerHTML=flat.map(p=>`<a class="provider" href="${c?.link||'https://www.themoviedb.org/'}" target="_blank" rel="noopener" title="Ver opciones de ${esc(p.provider_name)}"><img src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}</span></a>`).join('');
+    if(!flat.length){$('providers').textContent='No hay suscripciones informadas para este título en esta región.';return}
+    const title=movie.name||movie.title||movie.original_name||movie.original_title||'';
+    const fallback=c?.link||'https://www.justwatch.com/';
+    const links=flat.map(p=>{
+      const destination=providerSearchUrl(p,title,fallback);
+      const label=destination===fallback?'Ver opciones en JustWatch':`Buscar en ${p.provider_name}`;
+      return `<a class="provider" href="${esc(destination)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}"><img src="https://image.tmdb.org/t/p/w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}</span></a>`;
+    }).join('');
+    $('providers').innerHTML=links+`<a class="provider provider-fallback" href="${esc(fallback)}" target="_blank" rel="noopener noreferrer" title="Ver todas las opciones de este título en JustWatch"><span>↗</span><span>Ver opciones en JustWatch</span></a>`;
   }).catch(()=>{$('providers').textContent='No se pudo consultar la disponibilidad.'});
 }
 async function trailer(){if(!movie)return;try{let d=await api(`/${contentType}/${movie.id}/videos?language=es-AR`),v=d.results.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||d.results.find(x=>x.site==='YouTube'&&x.type==='Trailer');if(!v){d=await api(`/${contentType}/${movie.id}/videos?language=en-US`);v=d.results.find(x=>x.site==='YouTube'&&x.type==='Trailer')}if(!v){toast('No encontramos tráiler para esta película.');return}$('frame').src='https://www.youtube-nocookie.com/embed/'+v.key;$('trailer-area').classList.remove('hidden');$('trailer-area').scrollIntoView({behavior:'smooth'})}catch(e){toast('No se pudo cargar el tráiler.')}}
